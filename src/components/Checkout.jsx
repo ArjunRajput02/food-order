@@ -1,4 +1,5 @@
 import { useContext } from "react";
+
 import Modal from "./UI/Modal.jsx";
 import CartContext from "../store/CartContext.jsx";
 import { currencyFormatter } from "../util/formatting.js";
@@ -14,6 +15,7 @@ const requestConfig = {
     "Content-Type": "application/json",
   },
 };
+
 export default function Checkout() {
   const cartCtx = useContext(CartContext);
   const userProgressCtx = useContext(UserProgressContext);
@@ -41,10 +43,13 @@ export default function Checkout() {
     clearData();
   }
 
-  async function checkoutAction(fd) {
-    const customerData = Object.fromEntries(fd.entries());
+  function handleSubmit(event) {
+    event.preventDefault();
 
-    await sendRequest(
+    const fd = new FormData(event.target);
+    const customerData = Object.fromEntries(fd.entries()); // { email: test@example.com }
+
+    sendRequest(
       JSON.stringify({
         order: {
           items: cartCtx.items,
@@ -53,6 +58,7 @@ export default function Checkout() {
       }),
     );
   }
+
   let actions = (
     <>
       <Button type="button" textOnly onClick={handleClose}>
@@ -61,9 +67,11 @@ export default function Checkout() {
       <Button>Submit Order</Button>
     </>
   );
+
   if (isSending) {
     actions = <span>Sending order data...</span>;
   }
+
   if (data && !error) {
     return (
       <Modal
@@ -82,9 +90,10 @@ export default function Checkout() {
       </Modal>
     );
   }
+
   return (
     <Modal open={userProgressCtx.progress === "checkout"} onClose={handleClose}>
-      <form action={checkoutAction}>
+      <form onSubmit={handleSubmit}>
         <h2>Checkout</h2>
         <p>Total Amount: {currencyFormatter.format(cartTotal)}</p>
 
